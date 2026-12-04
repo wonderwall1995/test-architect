@@ -8,7 +8,7 @@
 - [x] 게시 전 점검: 커밋 작성자 이메일, 로컬 경로(requirements 주석·문서), 하네스 연결 파일, 개발 기록 → 사용자 결정
 - [x] README(생성 구조·방식 중심, 사용 방법은 짧게)
 - [x] `scripts/export_public.py`(연결 파일 제외, 금지어 점검)와 시험
-- [x] 공개 사본 생성·점검(<공개 사본 폴더>, 파일 150개, 사본만으로 회귀 시험 OK) → 사용자 최종 확인: **비공개로 먼저** → `wonderwall1995/test-architect` private 생성·push(main, 커밋 1개)
+- [x] ~~공개 사본 게시~~ → 사용자 의견("test-architect 폴더만 올리면 되지 않나")으로 개발 저장소를 직접 연결: 하네스 연결 파일은 추적에서만 빼고, 이력은 로컬 경로까지 지운 커밋 하나로 통합, origin `main`에 push(private). 사본 폴더 삭제
 - [ ] 사용자가 GitHub에서 확인한 뒤 공개로 전환(`gh repo edit wonderwall1995/test-architect --visibility public --accept-visibility-change-consequences`)
 
 ## 결정

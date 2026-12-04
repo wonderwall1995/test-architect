@@ -2,17 +2,17 @@
 
 - 갱신 시각·작성 도구: 2026-12-05, Claude
 - 목표: 범용 테스트 코드 생성 하네스(test-architect) 설계·구현
-- 작업 폴더·브랜치·기준 커밋: `projects/test-architect`, master. **2026-12-05 사용자 요청으로 Git 이력을 커밋 하나로 통합**(외부 출처 언급 제거). 문서·작업 기록에 적힌 이전 커밋 번호(예: 99627e4, 6451f84, 2f1db4e)는 더 이상 저장소에 없다(당시 기록으로만 읽는다)
-- 진행 상태: REQ-0018 공개 저장소 게시: `wonderwall1995/test-architect`를 **private**으로 만들고 공개 사본(커밋 1개, 파일 150개)을 push함(사용자 선택 '비공개로 먼저'). 사용자가 GitHub에서 확인한 뒤 공개 전환 예정. 이후 갱신은 `scripts/export_public.py`로 새 사본을 만들어 반영(방식은 다음 게시 때 정함). [작업](tasks/REQ-0018/README.md), [세션](tasks/REQ-0018/sessions/2026-12-04_224043_UTC_claude_a1662d7c.md)
+- 작업 폴더·브랜치·기준 커밋: `projects/test-architect`, master(원격 `origin/main` = `wonderwall1995/test-architect`). 2026-12-05 이력을 두 번 통합: 외부 출처 제거 때, 그리고 게시 전 로컬 경로·하네스 연결 파일 제거 때. 문서·기록에 적힌 이전 커밋 번호는 더 이상 저장소에 없다(당시 기록으로만 읽는다)
+- 진행 상태: REQ-0018: 개발 저장소 자체를 GitHub에 연결해 push(별도 사본 방식은 사용자 의견으로 폐기, 사본 폴더 삭제). 하네스 연결 파일은 디스크에만 두고 Git 추적에서 뺌. 저장소는 아직 **private**, 사용자가 확인한 뒤 공개 전환. [작업](tasks/REQ-0018/README.md), [세션](tasks/REQ-0018/sessions/2026-12-04_224043_UTC_claude_a1662d7c.md)
 - 결정 사항: [decisions.md](decisions.md) 2026-12-05 — 방향성 점검 1~3차, 단계 전환, 알파 구조 확정·재편, 이전 레이아웃 호환 폐기, 외부 출처 제거·이력 통합, 공개 저장소(REQ-0018)
 - 완료한 변경: REQ-0018 — README(생성 구조·방식), `scripts/export_public.py`(연결 파일 제외·로컬 경로 금지어 점검)와 시험, 기록의 로컬 경로 일반화, requirements 주석 경로 수정
-- 미커밋 파일·사용자 기존 변경: 없음(통합 커밋 후). 사용자 기존 변경 없음
-- 검증 명령·결과: `python scripts/harness.py verify projects/test-architect`(2026-12-04 22:49:36 UTC, `TA_ADAPTER_TS_MODULES` 지정) — 회귀 passed(skip 0), 보안 스캔 failed: JS/TS not_run 2건뿐. `python scripts/export_public.py <폴더> --check-only`: 150개 파일, 연결 파일 8개 제외, 금지어 0
+- 미커밋 파일·사용자 기존 변경: 없음. 하네스 연결 파일 8개는 의도적으로 추적하지 않는다(.gitignore). 사용자 기존 변경 없음
+- 검증 명령·결과: `python scripts/harness.py verify projects/test-architect`(2026-12-04 23:23:42 UTC, `TA_ADAPTER_TS_MODULES` 지정, 게시 전) — 회귀 passed(skip 0), 보안 스캔 failed: JS/TS not_run 2건뿐. 이력 전체 점검: 로컬 경로·외부 출처 이름·연결 파일 0건(작성자 이메일만, 사용자 선택으로 유지)
 - 미검증 항목·제약: 새 playbook·검토 지점을 실제 에이전트가 따르는지(3차 리허설 필요), husky가 있는 저장소, 독 안 `npm ci` + `npx playwright install`, JS 의존성 보안 감사, macOS·Linux, v2 Python 실제 실행
 - 시도했지만 안 된 것: `tests-temp/.gitattributes`(승격 합치기 때 기존 tests/의 규칙을 바꿈 → `.git/info/attributes`로 변경). 역슬래시가 든 코드를 heredoc 파이썬 문자열로 고치면 이스케이프가 풀린다 → Edit·Write 도구로 고칠 것
 - 실사용 리허설: 1차 `ta-rehearsal`(삭제), 2차 `<리허설 폴더 2>`(5d99b99, P0~P7 완료, 옛 레이아웃). 알파 구조로는 리허설하지 않음. 다음 리허설은 새 export로 새로 한다. 2차는 비교 대상으로만 쓴다(호환 없음, `rehearsal/report.py`로 비교)
 - 남은 작업: 아래 "대기 작업" 참고
-- 다음 시작점: 사용자 확인 후 공개 전환(`gh repo edit wonderwall1995/test-architect --visibility public --accept-visibility-change-consequences`). 그 뒤 후속 기능 REQ(보고서 생성기·압축 브리핑부터)
+- 다음 시작점: 세션 커밋 뒤 `git push`(origin main). 사용자 확인 후 공개 전환(`gh repo edit wonderwall1995/test-architect --visibility public --accept-visibility-change-consequences`). 그 뒤 후속 기능 REQ(보고서 생성기·압축 브리핑부터)
 
 ## 대기 작업 (2026-12-05 방향성 점검 합의 기준, 알파 단계)
 
