@@ -1,0 +1,2 @@
+# Vendored third-party code: keep exact bytes so recorded sha256 values stay valid.
+runtime/vendor/** -text

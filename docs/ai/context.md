@@ -1,0 +1,22 @@
+# 프로젝트 맥락
+
+- 단계: 알파(2026-12-05부터, REQ-0016 방향성 점검이 전환 기점). 방향 원문은 `docs/ai/tasks/REQ-0016/agreements.md`.
+- 목적: AI와 대화로 일반적인 Web·App 프로젝트에 테스트 코드 구조(설계 문서·인벤토리·커버리지 작업목록·계층별 테스트 하네스·작성 규칙·검사 관문)를 만들고, 그 구조 위에서 테스트 코드를 반복 생성하게 하는 방법론·템플릿 저장소. API 테스트와 E2E(UI) 테스트를 모두 대상으로 한다.
+- 작동 방식: test-architect 자체가 에이전트 하네스다. 사용자가 이 폴더에서 에이전트를 켜고 대상 프로젝트를 클론해 들여와 클론 위에서 테스트 설계·구현을 한다. 산출물은 클론 안에 만든다.
+- 개발 방식: 이 저장소의 모델·구현은 private-harness(드라이 독)에서 만든다. 여기서 실제 제품 테스트 설계를 실행하지 않는다.
+- 지원 요구: REST·GraphQL 모두, 생성 테스트 언어 Python/TypeScript 선택.
+- 범위 밖: diff 기반 QA 체크리스트 생성 스크립트.
+- 설계 근거: test-architect 자체 원칙(SPEC §3)과 리허설 결과. 외부 출처(이름·경로·업무 내용)는 어떤 문서에도 기록하지 않는다(2026-12-05 사용자).
+- 주요 경로와 구조: 루트는 개발용(`docs/spec/SPEC.md`·`alpha-structure.md`, `tests/` 회귀 시험, `rehearsal/` 리허설 평가, `scripts/export_runtime.py`). 실사용 하네스는 `runtime/`(AGENTS.md, `.claude`·`.agents` 스킬 `ta`, `playbooks/`(구간 5개: 1-intake·2-design·3-targets·4-build·verify), `templates/tests-temp/`(사람용 README + `.ta/` 상태 양식), `adapters/`(v1 web-ts·gate·inventory, `v2/`), `scripts/ta.py`, `docks/`는 Git 제외).
+- 개발 실행 명령: `python runtime/scripts/ta.py --help` (intake·scan·inventory·adapt·check·doctor·promote·status). adapt는 `ta.py adapt <독> web-ts|gate`. 외부 패키지 설치 없음(PyYAML 순수 Python을 `runtime/vendor/yaml`에 포함, 출처·해시는 `runtime/vendor/README.md`).
+- GitHub: 이 개발 저장소 자체가 `wonderwall1995/test-architect`의 origin이다(로컬 `master` → 원격 `main`). private-harness 연결 파일(.harness·.claude·.codex·.agents·루트 AGENTS/CLAUDE.md)은 디스크에만 두고 Git 추적에서 뺐다(.gitignore). push 전 점검: `python scripts/export_public.py _ --check-only`(로컬 경로 금지어).
+- 런타임 배포: `python scripts/export_runtime.py <대상폴더> [--no-git] [--allow-nested]` (개발용, runtime/에 포함되지 않음). 빈 폴더에만 쓰고 개발 저장소 안·상위 지침 폴더 아래는 거부, docks 내용·캐시 제외, `EXPORT.json`에 원본 커밋·파일 해시, git init만(커밋 없음). 런타임 갱신은 새 폴더 export 후 독 옮기기 + `ta.py doctor`([redeploy](../spec/redeploy.md)).
+- 검사·테스트 명령: `python -m unittest discover -s tests -v` (SPEC §11 합성 표본은 `tests/samples.py`). TS 실제 실행 시험(web-ts 패키지 API·페이지 Spec, P5 관통 `tests/test_p5.py`)은 `TA_ADAPTER_TS_MODULES=<@playwright/test 설치된 node_modules>`일 때만 실행(NODE_PATH 방식, E2E는 설치된 Playwright Chromium 필요), 없으면 skip(미검증). v2 Python 어댑터 시험은 `python -m unittest discover -s tests/v2`(기본 회귀 밖, 실제 실행은 `TA_ADAPTER_PYTHON`). `docs/ai/checks.json` 등록, git 필요.
+- 프로젝트 고유 규칙: 원본·제품 코드를 고치는 기능을 만들지 않는다(버그 리포트 생성은 허용). 런타임 지침은 `runtime/` 안에만 둔다.
+- 공유 DB·포트 등 외부 자원: 없음 (현재)
+- 범위: Web(API + 브라우저 E2E)과 모바일(Flutter부터, 모바일 E2E는 Maestro 기본). v1(어댑터로 지원)은 웹 바깥 계층(인벤토리·API·브라우저 E2E·관문), 서버 내부 통합·일회용 DB·모바일은 v2(어댑터 없이 지침만, 2026-12-04). [decisions](decisions.md)
+- 리허설 평가: `rehearsal/`(기준표 `rubric.json`, 리포트 `report.py`, 1차 기준선 점수 `baselines/`). 개발용이며 export에 들어가지 않는다. 리포트는 저장소 밖에만 쓴다.
+- 별개 프로젝트: `projects/api-factory`(API 테스트 지속 생산·유지보수·healing)와 독립. 의존하지 않는다. [decisions](decisions.md)
+- 어댑터(알파 v1): `web-ts`는 `tests-temp/` 자체를 Playwright 패키지로 만든다(`e2e/api` 도우미 + `*.api.spec.ts`, `e2e/common` 설정·fixture·공통 UI 조작, `e2e/*.spec.ts` 페이지 Spec). `gate`는 `tests-temp/gate/`(인벤토리 ID 연결·위치·테스트끼리 import 금지). 독 상태는 `tests-temp/.ta/`, 사람용 문서는 `tests-temp/` 최상위. 알파 이전 레이아웃과의 호환은 두지 않는다(이전 리허설은 비교용으로만, `rehearsal/report.py`가 옛 독도 읽음).
+- 실사용 리허설: 1차 `<리허설 폴더 1>`(원본 5777f54, P0~P3, 2026-12-03, 회고는 REQ-0011, 폴더 내용은 2026-12-04 삭제). 2차 `<리허설 폴더 2>`(원본 5d99b99, 2026-12-04 export, P0부터 새로).
+- 미정 사항: 시범 대상 프로젝트, 후속 기능(브리핑·학습 기록 스크립트, 실행 등급 판정·플랜 B 실제 동작, 페이지 분석·코드 커버리지, 보고서 생성기, 검증 명령).

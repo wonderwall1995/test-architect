@@ -1,0 +1,6 @@
+{
+  "_설명": "P7에서 SPEC·rules의 위치 규칙대로 채운다. 경로는 이 폴더의 상위(tests-temp/) 기준 glob. layers가 비어 있으면 관문은 오류로 끝난다.",
+  "id_pattern": "INV-\\d{3,}",
+  "layers": {},
+  "ignore": []
+}

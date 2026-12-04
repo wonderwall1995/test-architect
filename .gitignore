@@ -1,0 +1,10 @@
+__pycache__/
+docs/ai/verification.json
+
+# private-harness 연결 파일: 로컬에만 둔다(공개 저장소 제외, 2026-12-05)
+/.harness/
+/.claude/
+/.codex/
+/.agents/
+/AGENTS.md
+/CLAUDE.md

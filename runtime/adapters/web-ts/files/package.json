@@ -1,0 +1,15 @@
+{
+  "name": "ta-playwright-tests",
+  "private": true,
+  "description": "test-architect generated tests (tests-temp/ is the package; tests/ after promotion)",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "test:api": "playwright test --project=api",
+    "test:e2e": "playwright test --project=e2e"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.65.2"
+  }
+}

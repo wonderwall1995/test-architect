@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "checks": [
+    {
+      "name": "required security scans",
+      "argv": [
+        "python",
+        "../../scripts/harness.py",
+        "security",
+        "."
+      ],
+      "timeout_seconds": 900
+    },
+    {
+      "name": "runtime regression tests",
+      "argv": [
+        "python",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tests",
+        "-v"
+      ],
+      "timeout_seconds": 300
+    }
+  ]
+}

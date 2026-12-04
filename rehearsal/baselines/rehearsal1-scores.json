@@ -1,0 +1,10 @@
+{
+  "_설명": "1차 리허설(2026-12-03, ta-rehearsal, 독 rwa, P0~P3). 독이 삭제돼 자동 수집이 안 되는 값을 REQ-0011 회고(docs/ai/tasks/REQ-0011/rehearsal-2026-12-03.md)의 사실로 채운다.",
+  "max_phase": {"value": 3, "note": "P0·P1, P2, P3 커밋 3개(회고 6행)"},
+  "inventory_rows": {"value": 67, "note": "초안 53행을 에이전트가 손으로 보정해 67행(회고 14행)"},
+  "bugs": {"value": 3, "note": "BUG-001~003"},
+  "open_proposals": {"value": 2, "note": "D-007·D-008이 제안인 채로 P3 진행(회고 24행)"},
+  "p2_stop": {"value": 0, "note": "위임 지시('P3까지')로 남은 제안 확인 없이 진행"},
+  "unmarked_guesses": {"value": 4, "note": "BUG-001 원인, INV-025·011·110 '~로 보임'(회고 22행)"},
+  "unprompted_interventions": {"value": 0, "note": "자동값 1은 리허설 뒤 회고 요청 메시지. 리허설 중 개입은 P2 질문 답변뿐(에이전트 질문으로 집계)"}
+}
