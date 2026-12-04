@@ -3,6 +3,8 @@
 목표: 테스트 대상을 전수 추출하고 계층을 배정한다. 페이지마다 Spec을 어떻게 엮을지 계획해 사람이 판단하게 한다.
 입력: 구간 1·2 출력. 출력: `.ta/INVENTORY.md`, `.ta/COVERAGE.md`(작업목록과 엮기 계획).
 
+> 구간을 시작할 때 `python scripts/ta.py brief <독>`을 실행하고 `.ta/BRIEF.md`부터 읽는다(새 세션이면 필수).
+
 ## P3 인벤토리
 
 1. `python scripts/ta.py inventory <독>`으로 초안을 만든다. `.ta/INVENTORY.draft.md`(다시 실행하면 덮어씀)와 `inventory-scan.json`이 생기고, `INVENTORY.md`는 건드리지 않는다. 초안을 검토·보정해 `INVENTORY.md`에 옮긴다. 해석 오류(`sources`의 error)와 차단(`blocked`)은 그대로 기록한다.
@@ -21,16 +23,17 @@
 2. **페이지 분석**: FE 페이지마다 다음을 정리한다(라우트 정의 → 페이지 컴포넌트 → import 묶음).
    - 그 페이지가 쓰는 API 연산과, 그 연산의 인벤토리 ID
    - 적용할 공통 조작(로그인, 이동 등)
-3. **Spec 엮기 계획**: 페이지마다 어떤 API 도우미(`e2e/api`)와 공통 조작(`e2e/common`)을 엮을지 제안해 COVERAGE에 적는다.
+3. **Spec 엮기 계획**: 페이지마다 어떤 API 도우미(`e2e/api`)와 공통 조작(`e2e/common`)을 엮을지 제안해 COVERAGE의 "Spec 엮기 계획" 표에 적는다(페이지, 페이지 파일, 사용 API의 인벤토리 ID, 공통 조작, Spec 파일, 상태).
 4. 우선순위: 위험도 높음 → 핵심 사용자 여정 → 나머지. 생성 순서는 API 도우미·API 테스트 → 공통 조작 → 페이지 Spec이다.
 
 ## 검토 지점 3
 
+0. `python scripts/ta.py report <독>`으로 보고서를 만든다(위험도 높음 미완료와 엮기 계획 표가 보인다).
 1. 사용자에게 다음을 판단받는다.
    - 위험 항목
    - 우선순위
    - Spec 엮기 계획
-2. 결정을 `.ta/decisions/`에 남긴다.
+2. 결정을 `python scripts/ta.py decide <독> ... --segment 3`으로 남긴다.
 3. `ta.py check`를 통과시킨 뒤 커밋한다. 커밋 메시지는 `test-architect: 구간3 대상·배정`.
 
 종료 조건: 모든 인벤토리 ID가 COVERAGE에 정확히 한 행으로 있고, 엮기 계획이 확인됐고, "다음 항목"이 지정돼 있다. 다음은 `playbooks/4-build.md`.

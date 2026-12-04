@@ -26,6 +26,7 @@ RUNTIME = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(RUNTIME / "scripts"))
 import scan as scanner  # noqa: E402
 import inventory as inventory_mod  # noqa: E402
+import ops as ops_mod  # noqa: E402
 
 DEFAULT_DOCKS = RUNTIME / "docks"
 STATE_DIR = ".ta"  # 에이전트 상태 폴더(tests-temp/ 안). 사람용 문서는 tests-temp/ 최상위
@@ -47,6 +48,9 @@ REQUIRED_LLMS = (
     "INVENTORY.md",
     "COVERAGE.md",
     "BUGS.md",
+    "PLANB.md",
+    "LEARNINGS.md",
+    "decisions",
     "manifest.json",
     "rules",
 )
@@ -140,6 +144,7 @@ def intake(source: str, name: str, branch: str, docks: Path) -> dict:
         git(dest, "remote", "set-url", "--push", "origin", DISABLED_PUSH_URL)
         push_disabled = True
 
+    previous = ops_mod.previous_artifacts(dest, WORK_DIR, STATE_DIR)
     shutil.copytree(TEMPLATE_DIR, dest / WORK_DIR, ignore=COPY_IGNORE)
     llms = dest / WORK_DIR / STATE_DIR
     # Windows core.autocrlf 환경에서 커밋마다 나는 LF/CRLF 경고를 막는다. 커밋되지 않는 독 로컬 설정에
@@ -166,7 +171,9 @@ def intake(source: str, name: str, branch: str, docks: Path) -> dict:
         "work_branch": branch,
         "push_disabled": push_disabled,
         "hooks_disabled": HOOKS_GUARD,
-        "next": "playbooks/1-intake.md (P1 판정)",
+        "previous_artifacts": previous,
+        "next": ("이전 test-architect 산출물이 있음: 사용자에게 이어가기·새로 만들기·중단을 묻는다(1-intake.md P0 3)"
+                 if previous else "playbooks/1-intake.md (P1 판정)"),
     }
 
 
@@ -176,8 +183,9 @@ def _under(path: str, prefixes: list[str]) -> bool:
 
 def changed_outside(dest: Path, base: str, allowed: list[str] | None = None) -> list[str]:
     allowed = allowed or [WORK_DIR]
-    tracked = git(dest, "diff", "--name-only", base, "--").splitlines()
-    untracked = git(dest, "ls-files", "--others", "--exclude-standard").splitlines()
+    # core.quotepath=off: 한글 등 비ASCII 경로를 escape 없이 받아 tests-temp/ 안인지 바르게 판정한다
+    tracked = git(dest, "-c", "core.quotepath=off", "diff", "--name-only", base, "--").splitlines()
+    untracked = git(dest, "-c", "core.quotepath=off", "ls-files", "--others", "--exclude-standard").splitlines()
     paths = sorted({p.strip() for p in tracked + untracked if p.strip()})
     return [p for p in paths if not _under(p, allowed)]
 
@@ -549,6 +557,16 @@ def doctor(name: str, docks: Path, apply: bool = False) -> dict:
     }
 
 
+def dock_state(name: str, docks: Path) -> tuple[Path, Path]:
+    validate_name(name)
+    dest = docks / name
+    work, _ = locate_work(dest)
+    state = dest / work / STATE_DIR
+    if not (dest / ".git").exists() or not (state / "manifest.json").is_file():
+        raise TaError(f"입고된 독이 아닙니다(입고 먼저): {dest}")
+    return dest, state
+
+
 def status(docks: Path) -> list[dict]:
     rows = []
     if not docks.is_dir():
@@ -595,6 +613,28 @@ def main(argv: list[str] | None = None) -> int:
     p_dr = sub.add_parser("doctor", help="다른 런타임에서 옮겨 온 독 점검(--apply: 고칠 수 있는 항목만 고침)")
     p_dr.add_argument("name")
     p_dr.add_argument("--apply", action="store_true", help="독의 Git 로컬 설정과 tests-temp/ 안만 고친다(커밋 안 함)")
+    p_de = sub.add_parser("decide", help="결정 기록 추가(.ta/decisions/D-NNN-*.md) 또는 상태 변경(--update)")
+    p_de.add_argument("name")
+    p_de.add_argument("--title", default="")
+    p_de.add_argument("--decision", default="")
+    p_de.add_argument("--reason", default="")
+    p_de.add_argument("--alt", default="", help="검토한 대안")
+    p_de.add_argument("--by", default="에이전트 제안", help="예: 사람, 에이전트 제안 → 사람 확정")
+    p_de.add_argument("--segment", default="", help="구간 번호(1~4) 또는 검증")
+    p_de.add_argument("--status", default="제안", choices=list(ops_mod.DECISION_STATUSES))
+    p_de.add_argument("--supersedes", default="", help="대체하는 결정 번호")
+    p_de.add_argument("--update", default="", help="상태만 바꿀 결정 번호(예: D-003)")
+    p_le = sub.add_parser("learn", help="학습 기록 한 줄 추가(.ta/LEARNINGS.md)")
+    p_le.add_argument("name")
+    p_le.add_argument("text")
+    p_le.add_argument("--segment", default="")
+    p_se = sub.add_parser("set", help="검토 지점 1 결정 기록: execution_grade=A|B|C data_env=local|shared ...")
+    p_se.add_argument("name")
+    p_se.add_argument("pairs", nargs="+")
+    p_br = sub.add_parser("brief", help="새 세션용 요약(.ta/BRIEF.md)")
+    p_br.add_argument("name")
+    p_rp = sub.add_parser("report", help="사람용 보고서(tests-temp/report.html·report-planb.html)와 README 테스트 목록")
+    p_rp.add_argument("name")
     args = parser.parse_args(argv)
     for stream in (sys.stdout, sys.stderr):
         if hasattr(stream, "reconfigure"):
@@ -618,12 +658,28 @@ def main(argv: list[str] | None = None) -> int:
         elif args.cmd == "check":
             out = check(args.name, args.docks)
             code = 0 if out["ok"] else 1
+        elif args.cmd == "decide":
+            _, state = dock_state(args.name, args.docks)
+            out, code = ops_mod.decide(state, args.title, args.decision, args.reason, args.alt, args.by,
+                                       args.segment, args.status, args.supersedes, args.update), 0
+        elif args.cmd == "learn":
+            _, state = dock_state(args.name, args.docks)
+            out, code = ops_mod.learn(state, args.text, args.segment), 0
+        elif args.cmd == "set":
+            _, state = dock_state(args.name, args.docks)
+            out, code = ops_mod.set_fields(state, args.pairs), 0
+        elif args.cmd == "brief":
+            dest, state = dock_state(args.name, args.docks)
+            out, code = ops_mod.brief(dest, state, check(args.name, args.docks)), 0
+        elif args.cmd == "report":
+            dest, state = dock_state(args.name, args.docks)
+            out, code = ops_mod.report(dest, state, check(args.name, args.docks), ops_mod.run_gate(state.parent)), 0
         elif args.cmd == "doctor":
             out = doctor(args.name, args.docks, args.apply)
             code = 0 if out["ok"] else 1
         else:
             out, code = status(args.docks), 0
-    except TaError as exc:
+    except (TaError, ops_mod.OpsError) as exc:
         print(json.dumps({"error": str(exc)}, ensure_ascii=False), file=sys.stderr)
         return 2
     print(json.dumps(out, ensure_ascii=False, indent=2))

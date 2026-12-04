@@ -52,7 +52,7 @@
 3. 기존 독이면 먼저 `python scripts/ta.py doctor <독>`으로 지금 런타임과 맞는지 본다(다른 런타임 버전에서 옮겨 온 독).
    - 고칠 수 있는 항목은 사용자에게 알리고 `--apply`로 고친다.
    - 자동으로 고치지 않는 항목은 안내대로 정리한 뒤 사용자 확인을 받는다.
-4. 그다음 `tests-temp/.ta/COVERAGE.md`의 "다음 항목", 결정 기록(`.ta/decisions/`), 학습 기록(`.ta/LEARNINGS.md`)을 읽고 해당 구간의 playbook으로 이어 간다.
+4. 그다음 `python scripts/ta.py brief <독>`을 실행하고 `.ta/BRIEF.md`(다음 구간, 다음 항목, 멈춰서 물을 것, 최근 학습 기록)부터 읽은 뒤 해당 구간의 playbook으로 이어 간다.
 
 ## 기록 원칙
 
@@ -64,7 +64,7 @@
 ## 상태와 산출물
 
 - **사람용(`tests-temp/` 최상위):** `README.md`(테스트 안내)와 보고서. `tests-temp/` 자체가 Playwright 패키지다(`e2e/api`, `e2e/common`, `e2e/*.spec.ts`, `gate/`). 승격하면 `tests/`가 된다.
-- **에이전트 상태(`tests-temp/.ta/`):** INTAKE, SPEC, INVENTORY, COVERAGE, BUGS, LEARNINGS, decisions/, rules/, manifest.json. 진행 상태의 원본은 이 문서들이다. 대화 기억에 기대지 않는다.
+- **에이전트 상태(`tests-temp/.ta/`):** INTAKE, SPEC, INVENTORY, COVERAGE(작업목록·Spec 엮기 계획), BUGS, PLANB(플랜 B 목록·적용 기록), LEARNINGS, BRIEF(생성물), decisions/, rules/, manifest.json. 진행 상태의 원본은 이 문서들이다. 대화 기억에 기대지 않는다.
 - **구간을 끝낼 때:** `python scripts/ta.py check <독>`을 실행하고, `tests-temp/`만 스테이징해 커밋한다. 커밋 메시지는 `test-architect: 구간N <이름>`이다.
 - **check가 무언가를 잡으면:** `tests-temp/` 바깥 변경이나 독의 Git 설정·훅 변경이면 되돌리고 원인을 기록한다.
 
@@ -79,6 +79,11 @@
   | `inventory` | 인벤토리 추출 초안 |
   | `adapt <독> <어댑터>` | 어댑터 템플릿 적용, `--list`로 목록 |
   | `check` | 구조와 바깥 변경 검사 |
+  | `brief <독>` | 새 세션용 요약 `.ta/BRIEF.md` |
+  | `report <독>` | 사람용 `report.html`·`report-planb.html`, README 기능별 테스트 목록 |
+  | `decide <독> ...` | 결정 기록 `.ta/decisions/D-NNN-*.md`(추가·상태 변경) |
+  | `learn <독> "..."` | 학습 기록 한 줄 |
+  | `set <독> key=value` | 실행 등급·데이터 취급을 manifest에 기록 |
   | `doctor` | 옮겨 온 독 점검·보정 |
   | `promote` | 검증 뒤 사용자 결정으로 승격 |
   | `status` | 독 목록 |

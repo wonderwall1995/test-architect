@@ -20,7 +20,9 @@
 
 ## 기능별 테스트 목록
 
-(구간 4에서 채움: 인벤토리 ID, 판정 기준, 테스트 이름)
+<!-- ta:tests:start -->
+(`python scripts/ta.py report <독>`이 COVERAGE와 테스트 파일에서 채움)
+<!-- ta:tests:end -->
 
 ## 검증 상태
 

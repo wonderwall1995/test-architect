@@ -134,6 +134,9 @@ python scripts/ta.py inventory <독>                  # 인벤토리 초안
 python scripts/ta.py adapt <독> web-ts               # 테스트 패키지
 python scripts/ta.py adapt <독> gate                 # 구조 관문
 python scripts/ta.py check <독>                      # 구조·바깥 변경 검사
+python scripts/ta.py brief <독>                      # 새 세션용 요약(.ta/BRIEF.md)
+python scripts/ta.py report <독>                     # 사람용 보고서(report.html·report-planb.html)
+python scripts/ta.py decide|learn|set <독> ...        # 결정·학습·실행 등급 기록
 python scripts/ta.py promote <독> --dry-run          # 승격 계획
 ```
 
@@ -160,12 +163,12 @@ TA_ADAPTER_TS_MODULES=<@playwright/test가 설치된 node_modules> \
 ## 구현 상태
 
 - **동작함:**
-  - 입고, 정적 점검, 인벤토리 추출, web-ts 패키지, 구조 관문, check, doctor, 승격
+  - 입고(이전 산출물 감지 포함), 정적 점검, 인벤토리 추출, web-ts 패키지, 구조 관문, check, doctor, 승격
+  - 검토 지점용 보고서(`report`), 새 세션용 브리프(`brief`), 결정·학습·실행 등급 기록(`decide`·`learn`·`set`), 플랜 B 목록·적용 기록
   - 런타임 export
   - 리허설 평가 리포트
-- **지침의 자리만 있음:** 실행 등급 판정, 플랜 B 목록, 데이터 취급 확인
+- **사람·에이전트가 판단하고 도구는 기록만 함:** 실행 등급 판정, 데이터 취급 확인, 플랜 B 적용
 - **아직 없음:**
-  - 검토 지점용 HTML 보고서 생성기, 새 세션용 압축 브리핑
   - FE 페이지 분석(라우트 → 페이지 → 사용 API)
   - 코드 커버리지 측정
   - 검증 명령(결함 주입, 독립성)

@@ -3,6 +3,8 @@
 목표: 원본과 분리된 클론을 만들고, 대상을 판정해 실행 등급을 정한다.
 입력: 대상 저장소 URL 또는 로컬 경로, 독 이름. 출력: `tests-temp/.ta/INTAKE.md`, `intake-scan.json`, `manifest.json`.
 
+> 구간을 시작할 때 `python scripts/ta.py brief <독>`을 실행하고 `.ta/BRIEF.md`부터 읽는다(새 세션이면 필수).
+
 ## P0 클론
 
 1. 사용자에게 대상 저장소 URL 또는 로컬 경로와 독 이름(소문자·숫자·.-_)을 받는다. 인증이 필요한 URL이면 토큰을 대화나 명령에 넣지 말고 사용자의 Git 자격 증명 설정을 쓰게 한다.
@@ -12,7 +14,7 @@
    - `tests-temp/`에 사람용 `README.md`와 에이전트 상태 `.ta/`(양식, `manifest.json`)를 만든다.
    - 대상 저장소의 Git 훅을 끄고(`core.hooksPath=.git/ta-hooks-disabled`), `tests-temp/` 줄바꿈을 LF로 고정한다(독 로컬 설정이라 커밋되지 않음).
 3. 같은 이름의 독이 있거나 대상에 이미 `tests-temp/`가 있으면 멈추고 사용자에게 보고한다. 덮어쓰거나 지우지 않는다.
-   - 대상에 test-architect의 이전 산출물(`.ta/manifest.json`이 있는 폴더, 승격된 `tests/` 포함)이 있으면 사용자에게 고르게 한다. 고를 것은 ① 이어가기(doctor로 점검) ② 새로 만들기(이전 것은 비교용으로만) ③ 중단이다.
+   - 대상에 test-architect의 이전 산출물(`.ta/manifest.json`이 있는 폴더, 승격된 `tests/` 포함)이 있으면 intake 출력의 `previous_artifacts`에 나온다. 사용자에게 고르게 한다. 고를 것은 ① 이어가기(doctor로 점검) ② 새로 만들기(이전 것은 비교용으로만) ③ 중단이다.
 
 ## P1 판정
 
@@ -32,11 +34,12 @@
 
 ## 검토 지점 1
 
+0. `python scripts/ta.py report <독>`으로 `tests-temp/report.html`을 만들어 사용자에게 열어 보게 한다.
 1. 사용자에게 판정 요약을 보여 주고 다음을 결정받는다.
    - 실행 등급
    - 데이터 취급
    - 이전 산출물 처리(있을 때)
-2. 결정은 `.ta/decisions/`에 하나씩 남기고, `manifest.json`에 등급(`execution_grade`)과 데이터 취급(`data_handling`)을 적는다.
+2. 실행 등급과 데이터 취급은 `python scripts/ta.py set <독> execution_grade=A|B|C data_env=local|shared data_store_responses=no|yes data_masking=yes|no`로 manifest에 기록한다. 결정마다 `python scripts/ta.py decide <독> --title ... --decision ... --reason ... --segment 1 --status 확정 --by "사람"`으로 기록을 남긴다.
 3. `ta.py check`를 통과시킨 뒤 `tests-temp/`만 커밋한다. 커밋 메시지는 `test-architect: 구간1 입고`.
 
 종료 조건: 모든 분류 축에 판정 또는 "불명"과 그 이유가 있고, 검토 지점 1의 결정이 기록돼 있다. 다음은 `playbooks/2-design.md`.

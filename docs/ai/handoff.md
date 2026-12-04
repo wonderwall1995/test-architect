@@ -3,16 +3,16 @@
 - 갱신 시각·작성 도구: 2026-12-05, Claude
 - 목표: 범용 테스트 코드 생성 하네스(test-architect) 설계·구현
 - 작업 폴더·브랜치·기준 커밋: `projects/test-architect`, master(원격 `origin/main` = `wonderwall1995/test-architect`). 2026-12-05 이력을 두 번 통합: 외부 출처 제거 때, 그리고 게시 전 로컬 경로·하네스 연결 파일 제거 때. 문서·기록에 적힌 이전 커밋 번호는 더 이상 저장소에 없다(당시 기록으로만 읽는다)
-- 진행 상태: REQ-0018 완료: 개발 저장소 자체를 `wonderwall1995/test-architect`(**PUBLIC**)에 연결. 하네스 연결 파일은 디스크에만(.gitignore). 세션 커밋 뒤 `git push`. [작업](tasks/REQ-0018/README.md), [세션](tasks/REQ-0018/sessions/2026-12-04_224043_UTC_claude_a1662d7c.md)
+- 진행 상태: REQ-0019 완료(알파 운영 도구: brief·report·decide·learn·set, PLANB·엮기 칸, intake 이전 산출물 감지, check 비ASCII 경로 수정). [작업](tasks/REQ-0019/README.md), [세션](tasks/REQ-0019/sessions/2026-12-04_233541_UTC_claude_ebd37c0c.md). 이전: [REQ-0018](tasks/REQ-0018/README.md)(공개 저장소, PUBLIC)
 - 결정 사항: [decisions.md](decisions.md) 2026-12-05 — 방향성 점검 1~3차, 단계 전환, 알파 구조 확정·재편, 이전 레이아웃 호환 폐기, 외부 출처 제거·이력 통합, 공개 저장소(REQ-0018)
-- 완료한 변경: REQ-0018 — README(생성 구조·방식), `scripts/export_public.py`(연결 파일 제외·로컬 경로 금지어 점검)와 시험, 기록의 로컬 경로 일반화, requirements 주석 경로 수정
+- 완료한 변경: REQ-0019 — `runtime/scripts/ops.py`, ta.py 명령 5개·intake·check, 양식(PLANB·COVERAGE 엮기 표·README 표식), playbook·AGENTS·README 갱신, `tests/test_ops.py`
 - 미커밋 파일·사용자 기존 변경: 없음. 하네스 연결 파일 8개는 의도적으로 추적하지 않는다(.gitignore). 사용자 기존 변경 없음
-- 검증 명령·결과: `python scripts/harness.py verify projects/test-architect`(2026-12-04 23:26:33 UTC, `TA_ADAPTER_TS_MODULES` 지정, 게시 전) — 회귀 passed(skip 0), 보안 스캔 failed: JS/TS not_run 2건뿐. 이력 전체 점검: 로컬 경로·외부 출처 이름·연결 파일 0건(작성자 이메일만, 사용자 선택으로 유지)
+- 검증 명령·결과: `python scripts/harness.py verify projects/test-architect`(2026-12-04 23:47:40 UTC, `TA_ADAPTER_TS_MODULES` 지정) — 회귀 passed(skip 0), 보안 스캔 failed: JS/TS not_run 2건뿐(REQ-0010부터)
 - 미검증 항목·제약: 새 playbook·검토 지점을 실제 에이전트가 따르는지(3차 리허설 필요), husky가 있는 저장소, 독 안 `npm ci` + `npx playwright install`, JS 의존성 보안 감사, macOS·Linux, v2 Python 실제 실행
 - 시도했지만 안 된 것: `tests-temp/.gitattributes`(승격 합치기 때 기존 tests/의 규칙을 바꿈 → `.git/info/attributes`로 변경). 역슬래시가 든 코드를 heredoc 파이썬 문자열로 고치면 이스케이프가 풀린다 → Edit·Write 도구로 고칠 것
 - 실사용 리허설: 1차 `ta-rehearsal`(삭제), 2차 `<리허설 폴더 2>`(5d99b99, P0~P7 완료, 옛 레이아웃). 알파 구조로는 리허설하지 않음. 다음 리허설은 새 export로 새로 한다. 2차는 비교 대상으로만 쓴다(호환 없음, `rehearsal/report.py`로 비교)
 - 남은 작업: 아래 "대기 작업" 참고
-- 다음 시작점: 후속 기능 REQ. 알파 구조에서 기능으로 미뤄 둔 목록은 REQ-0017 '범위 밖'과 handoff 대기 작업. 사용자와 순서 논의 중(2026-12-05)
+- 다음 시작점: REQ-0020 페이지 분석(라우트 → 페이지 → import → 사용 API → 인벤토리 ID), 그다음 REQ-0021 검증 도구(결함 주입·독립성·커버리지 대조·kits). 리허설은 사용자가 따로 판단
 
 ## 대기 작업 (2026-12-05 방향성 점검 합의 기준, 알파 단계)
 
