@@ -1,6 +1,6 @@
 # REQ-0018: 공개 저장소 게시
 
-- 상태: 인수인계 대기
+- 상태: 완료
 - 목표: test-architect를 공개 Git 저장소로 게시한다. 생성 구조와 방식 중심의 README를 쓰고, 게시 전에 개인정보·로컬 경로·하네스 연결 파일을 점검한다
 
 ## 완료 조건
@@ -9,7 +9,7 @@
 - [x] README(생성 구조·방식 중심, 사용 방법은 짧게)
 - [x] `scripts/export_public.py`(연결 파일 제외, 금지어 점검)와 시험
 - [x] ~~공개 사본 게시~~ → 사용자 의견("test-architect 폴더만 올리면 되지 않나")으로 개발 저장소를 직접 연결: 하네스 연결 파일은 추적에서만 빼고, 이력은 로컬 경로까지 지운 커밋 하나로 통합, origin `main`에 push(private). 사본 폴더 삭제
-- [ ] 사용자가 GitHub에서 확인한 뒤 공개로 전환(`gh repo edit wonderwall1995/test-architect --visibility public --accept-visibility-change-consequences`)
+- [x] 공개 전환(2026-12-05 사용자 요청, `gh repo edit --visibility public`) → PUBLIC
 
 ## 결정
 
