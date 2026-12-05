@@ -7,12 +7,12 @@
 - 결정 사항: [decisions.md](decisions.md) 2026-12-05 — 방향성 점검 1~3차, 단계 전환, 알파 구조 확정·재편, 이전 레이아웃 호환 폐기, 외부 출처 제거·이력 통합, 공개 저장소(REQ-0018)
 - 완료한 변경: REQ-0020 — `runtime/scripts/pages.py`, `ta.py pages`, 3-targets·AGENTS·README·context·decisions, `tests/test_pages.py`. REQ-0019 — 운영 도구(brief·report·decide·learn·set 등)
 - 미커밋 파일·사용자 기존 변경: 없음. 하네스 연결 파일 8개는 의도적으로 추적하지 않는다(.gitignore). 사용자 기존 변경 없음
-- 검증 명령·결과: `python scripts/harness.py verify projects/test-architect`(2026-12-05 00:06:54 UTC, `TA_ADAPTER_TS_MODULES` 지정) — 회귀 passed(skip 0), 보안 스캔 failed: JS/TS not_run 2건뿐. 페이지 분석은 공개 앱(읽기 전용)에서 페이지 10개, API 57건 중 52건 대응 확인
+- 검증 명령·결과: `python scripts/harness.py verify projects/test-architect`(2026-12-05 00:06:54 UTC, `TA_ADAPTER_TS_MODULES` 지정) — 회귀 passed(skip 0), 보안 스캔 failed: JS/TS not_run 2건 + **python-sast error**(하네스 `scripts/security.py`가 Bandit 표준 출력을 JSON으로 읽는데 Bandit이 진행 표시줄 `Working...`을 앞에 출력해 해석 실패. 같은 스냅샷을 직접 돌리면 Bandit 오류 0·발견 0. 하네스 쪽 결함, 미수정). 페이지 분석은 공개 앱(읽기 전용)에서 페이지 10개, API 57건 중 52건 대응 확인
 - 미검증 항목·제약: 새 playbook·검토 지점을 실제 에이전트가 따르는지(3차 리허설 필요), husky가 있는 저장소, 독 안 `npm ci` + `npx playwright install`, JS 의존성 보안 감사, macOS·Linux, v2 Python 실제 실행
 - 시도했지만 안 된 것: `tests-temp/.gitattributes`(승격 합치기 때 기존 tests/의 규칙을 바꿈 → `.git/info/attributes`로 변경). 역슬래시가 든 코드를 heredoc 파이썬 문자열로 고치면 이스케이프가 풀린다 → Edit·Write 도구로 고칠 것
 - 실사용 리허설: 1차 `ta-rehearsal`(삭제), 2차 `<리허설 폴더 2>`(5d99b99, P0~P7 완료, 옛 레이아웃). 알파 구조로는 리허설하지 않음. 다음 리허설은 새 export로 새로 한다. 2차는 비교 대상으로만 쓴다(호환 없음, `rehearsal/report.py`로 비교)
 - 남은 작업: 아래 "대기 작업" 참고
-- 다음 시작점: REQ-0021 검증 도구(결함 주입 임시 변경→실행→복구, 독립성 반복 실행, 커버리지 대조, 항목 계약 kits). 리허설은 사용자가 따로 판단
+- 다음 시작점: (1) 하네스 보안 스크립트의 Bandit 출력 해석 결함 수정 여부를 사용자와 정함(private-harness 쪽, `-o` 보고서 파일로 읽게 하면 됨) (2) REQ-0021 검증 도구. 리허설은 사용자가 따로 판단
 
 ## 대기 작업 (2026-12-05 방향성 점검 합의 기준, 알파 단계)
 
