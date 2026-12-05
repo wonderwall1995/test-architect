@@ -79,6 +79,7 @@
   | `inventory` | 인벤토리 추출 초안 |
   | `adapt <독> <어댑터>` | 어댑터 템플릿 적용, `--list`로 목록 |
   | `check` | 구조와 바깥 변경 검사 |
+  | `pages <독>` | 페이지 분석 초안(라우트 → 페이지 → 사용 API → 인벤토리 ID) |
   | `brief <독>` | 새 세션용 요약 `.ta/BRIEF.md` |
   | `report <독>` | 사람용 `report.html`·`report-planb.html`, README 기능별 테스트 목록 |
   | `decide <독> ...` | 결정 기록 `.ta/decisions/D-NNN-*.md`(추가·상태 변경) |

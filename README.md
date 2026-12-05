@@ -131,6 +131,7 @@ python scripts/export_runtime.py ../my-ta-runtime
 python scripts/ta.py intake <URL|경로> --name <독>   # 입고
 python scripts/ta.py scan <독>                       # 정적 점검
 python scripts/ta.py inventory <독>                  # 인벤토리 초안
+python scripts/ta.py pages <독>                      # 페이지 분석 초안(라우트 → 페이지 → 사용 API → 인벤토리 ID)
 python scripts/ta.py adapt <독> web-ts               # 테스트 패키지
 python scripts/ta.py adapt <독> gate                 # 구조 관문
 python scripts/ta.py check <독>                      # 구조·바깥 변경 검사
@@ -163,13 +164,12 @@ TA_ADAPTER_TS_MODULES=<@playwright/test가 설치된 node_modules> \
 ## 구현 상태
 
 - **동작함:**
-  - 입고(이전 산출물 감지 포함), 정적 점검, 인벤토리 추출, web-ts 패키지, 구조 관문, check, doctor, 승격
+  - 입고(이전 산출물 감지 포함), 정적 점검, 인벤토리 추출, 페이지 분석(React Router·Next.js·Vue Router, 추정), web-ts 패키지, 구조 관문, check, doctor, 승격
   - 검토 지점용 보고서(`report`), 새 세션용 브리프(`brief`), 결정·학습·실행 등급 기록(`decide`·`learn`·`set`), 플랜 B 목록·적용 기록
   - 런타임 export
   - 리허설 평가 리포트
 - **사람·에이전트가 판단하고 도구는 기록만 함:** 실행 등급 판정, 데이터 취급 확인, 플랜 B 적용
 - **아직 없음:**
-  - FE 페이지 분석(라우트 → 페이지 → 사용 API)
   - 코드 커버리지 측정
   - 검증 명령(결함 주입, 독립성)
 - **실사용 검증:** 공개 오픈소스 웹 앱으로 리허설을 두 번 했다(알파 이전 구조). 알파 구조로는 아직 리허설하지 않았다.

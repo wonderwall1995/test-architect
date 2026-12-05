@@ -27,6 +27,7 @@ sys.path.insert(0, str(RUNTIME / "scripts"))
 import scan as scanner  # noqa: E402
 import inventory as inventory_mod  # noqa: E402
 import ops as ops_mod  # noqa: E402
+import pages as pages_mod  # noqa: E402
 
 DEFAULT_DOCKS = RUNTIME / "docks"
 STATE_DIR = ".ta"  # 에이전트 상태 폴더(tests-temp/ 안). 사람용 문서는 tests-temp/ 최상위
@@ -567,6 +568,25 @@ def dock_state(name: str, docks: Path) -> tuple[Path, Path]:
     return dest, state
 
 
+def pages(name: str, docks: Path) -> dict:
+    """구간 3 페이지 분석(추정): .ta/pages.json과 PAGES.draft.md를 쓴다(COVERAGE는 건드리지 않음)."""
+    dest, state = dock_state(name, docks)
+    inventory = [r for r in ops_mod.table(ops_mod.read(state / "INVENTORY.md"), "ID") if r and r[0]]
+    result = pages_mod.analyze(dest, inventory)
+    when = datetime.now(timezone.utc).isoformat(timespec="seconds")
+    result["generated_utc"] = when
+    (state / "pages.json").write_text(json.dumps(result, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    (state / "PAGES.draft.md").write_text(pages_mod.draft_markdown(result, name, when), encoding="utf-8")
+    apis = [a for pg in result["pages"] for a in pg["apis"]]
+    return {
+        "dock": name, "pages": len(result["pages"]), "unresolved_routes": len(result["unresolved_routes"]),
+        "api_uses": len(apis), "matched": sum(1 for a in apis if a["ids"]),
+        "inventory_rows": len(inventory),
+        "written": [f"{WORK_DIR}/{STATE_DIR}/pages.json", f"{WORK_DIR}/{STATE_DIR}/PAGES.draft.md"],
+        "next": "근거 파일을 열어 확인한 뒤 COVERAGE \"Spec 엮기 계획\"에 옮기고 검토 지점 3에서 판단받는다",
+    }
+
+
 def status(docks: Path) -> list[dict]:
     rows = []
     if not docks.is_dir():
@@ -631,6 +651,8 @@ def main(argv: list[str] | None = None) -> int:
     p_se = sub.add_parser("set", help="검토 지점 1 결정 기록: execution_grade=A|B|C data_env=local|shared ...")
     p_se.add_argument("name")
     p_se.add_argument("pairs", nargs="+")
+    p_pg = sub.add_parser("pages", help="구간 3 페이지 분석(추정): 라우트 → 페이지 → 사용 API → 인벤토리 ID")
+    p_pg.add_argument("name")
     p_br = sub.add_parser("brief", help="새 세션용 요약(.ta/BRIEF.md)")
     p_br.add_argument("name")
     p_rp = sub.add_parser("report", help="사람용 보고서(tests-temp/report.html·report-planb.html)와 README 테스트 목록")
@@ -668,6 +690,8 @@ def main(argv: list[str] | None = None) -> int:
         elif args.cmd == "set":
             _, state = dock_state(args.name, args.docks)
             out, code = ops_mod.set_fields(state, args.pairs), 0
+        elif args.cmd == "pages":
+            out, code = pages(args.name, args.docks), 0
         elif args.cmd == "brief":
             dest, state = dock_state(args.name, args.docks)
             out, code = ops_mod.brief(dest, state, check(args.name, args.docks)), 0
